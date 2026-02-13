@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#__next {
+  height: 100%;
+}
+
+body {
+  @apply bg-background text-slate-100 antialiased;
+  background: radial-gradient(circle at top, #0f172a 0, #020617 40%, #020617 100%);
+}
+
+.glass-card {
+  @apply bg-card backdrop-blur-xl border border-slate-800/60 shadow-glass rounded-glass;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1, #f97316);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.6;
+}
+
+.hero-glow {
+  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 60%);
+}
+
