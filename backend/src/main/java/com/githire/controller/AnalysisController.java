@@ -1,6 +1,5 @@
 package com.githire.controller;
 
-import com.githire.dto.AnalysisHistoryItem;
 import com.githire.dto.AnalysisResponse;
 import com.githire.dto.AnalyzeRequest;
 import com.githire.dto.ProfileReadmeRequest;
@@ -16,7 +15,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -59,11 +57,6 @@ public class AnalysisController {
     @PostMapping("/analyze")
     public AnalysisResponse analyze(@Valid @RequestBody AnalyzeRequest request) {
         return analysisService.analyze(request);
-    }
-
-    @GetMapping("/history/{username}")
-    public List<AnalysisHistoryItem> history(@PathVariable String username) {
-        return analysisService.getHistory(username);
     }
 
     @PostMapping("/enhance/repo-readme")

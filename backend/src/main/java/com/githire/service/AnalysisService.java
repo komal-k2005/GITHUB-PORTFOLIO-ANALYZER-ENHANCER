@@ -1,19 +1,14 @@
 package com.githire.service;
 
 import com.githire.dto.ActivityMonth;
-import com.githire.dto.AnalysisHistoryItem;
 import com.githire.dto.AnalysisResponse;
 import com.githire.dto.AnalyzeRequest;
 import com.githire.dto.ComparisonResult;
 import com.githire.dto.FeedbackResult;
 import com.githire.dto.ProfileSummary;
 import com.githire.dto.RoleMatchResult;
-import com.githire.entity.AnalysisSnapshot;
 import com.githire.model.GitHubProfileData;
 import com.githire.model.GitHubRepoData;
-import com.githire.repository.AnalysisSnapshotRepository;
-import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -25,22 +20,19 @@ public class AnalysisService {
     private final FeedbackService feedbackService;
     private final RoleMatchService roleMatchService;
     private final ComparisonService comparisonService;
-    private final AnalysisSnapshotRepository snapshotRepository;
 
     public AnalysisService(
             GitHubClientService gitHubClient,
             PortfolioScoringService scoringService,
             FeedbackService feedbackService,
             RoleMatchService roleMatchService,
-            ComparisonService comparisonService,
-            AnalysisSnapshotRepository snapshotRepository
+            ComparisonService comparisonService
     ) {
         this.gitHubClient = gitHubClient;
         this.scoringService = scoringService;
         this.feedbackService = feedbackService;
         this.roleMatchService = roleMatchService;
         this.comparisonService = comparisonService;
-        this.snapshotRepository = snapshotRepository;
     }
 
     public AnalysisResponse analyze(AnalyzeRequest request) {
@@ -87,15 +79,6 @@ public class AnalysisService {
             }
         }
 
-        snapshotRepository.save(new AnalysisSnapshot(
-                username,
-                scoring.score(),
-                request.targetRole(),
-                Instant.now()
-        ));
-
-        List<AnalysisHistoryItem> history = getHistory(username);
-
         return new AnalysisResponse(
                 username,
                 scoring.score(),
@@ -105,26 +88,8 @@ public class AnalysisService {
                 scoring.repoAudits(),
                 feedback,
                 roleMatch,
-                comparison,
-                history
+                comparison
         );
-    }
-
-    public List<AnalysisHistoryItem> getHistory(String rawUsername) {
-        String username = gitHubClient.normalizeUsername(rawUsername);
-        List<AnalysisSnapshot> snapshots = new java.util.ArrayList<>(
-                snapshotRepository.findTop20ByUsernameIgnoreCaseOrderByAnalyzedAtDesc(username)
-        );
-        Collections.reverse(snapshots);
-        return snapshots.stream()
-                .map(s -> new AnalysisHistoryItem(
-                        s.getId(),
-                        s.getUsername(),
-                        s.getScore(),
-                        s.getTargetRole(),
-                        s.getAnalyzedAt().toString()
-                ))
-                .toList();
     }
 
     private ProfileSummary buildSummary(GitHubProfileData profile) {

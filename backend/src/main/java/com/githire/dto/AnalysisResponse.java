@@ -11,6 +11,5 @@ public record AnalysisResponse(
         List<RepoAuditItem> repoAudits,
         FeedbackResult aiFeedback,
         RoleMatchResult roleMatch,
-        ComparisonResult comparison,
-        List<AnalysisHistoryItem> history
+        ComparisonResult comparison
 ) {}
