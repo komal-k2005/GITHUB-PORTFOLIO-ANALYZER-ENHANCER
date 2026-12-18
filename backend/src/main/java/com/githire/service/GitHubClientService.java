@@ -41,6 +41,7 @@ public class GitHubClientService {
             DateTimeFormatter.ofPattern("MMM yyyy", Locale.US);
 
     private final RestClient restClient;
+    private final RestClient plainRestClient;
     private final ExecutorService executor;
     private final String githubToken;
     private final String graphqlUrl;
@@ -52,6 +53,7 @@ public class GitHubClientService {
             @Value("${githire.github.graphql-url:https://api.github.com/graphql}") String graphqlUrl,
             @Value("${githire.github.token:}") String githubToken
     ) {
+        this.plainRestClient = restClientBuilder.build();
         this.restClient = restClientBuilder.baseUrl(apiBase).build();
         this.executor = githubExecutor;
         this.graphqlUrl = graphqlUrl;
@@ -78,8 +80,9 @@ public class GitHubClientService {
         GraphQlSignals graphQlSignals = hasToken() ? fetchGraphQlSignals(username) : GraphQlSignals.empty();
         Set<String> pinnedNames = graphQlSignals.pinnedRepoNames();
 
-        // Sample top 8 original repos in parallel for languages, README, and root structure
-        List<JsonNode> sampleNodes = originalRepoNodes.stream().limit(8).toList();
+        // Sample top repos in parallel (8 with token, 4 without token to conserve rate limit)
+        int sampleLimit = hasToken() ? 8 : 4;
+        List<JsonNode> sampleNodes = originalRepoNodes.stream().limit(sampleLimit).toList();
         Map<String, CompletableFuture<RepoExtras>> extrasFutures = new LinkedHashMap<>();
         for (JsonNode repoNode : sampleNodes) {
             String repoName = repoNode.path("name").asText("");
@@ -173,23 +176,17 @@ public class GitHubClientService {
         boolean hasCi = false;
         boolean hasDocker = false;
         boolean hasLicenseFile = false;
+        boolean hasSrcDir = false;
+        String readmeDownloadUrl = "";
 
-        try {
-            JsonNode langNode = fetchJson("/repos/" + username + "/" + repoName + "/languages", false);
-            if (langNode != null && langNode.isObject()) {
-                langNode.fields().forEachRemaining(e -> langs.put(e.getKey(), e.getValue().asLong(0)));
+        if (hasToken()) {
+            try {
+                JsonNode langNode = fetchJson("/repos/" + username + "/" + repoName + "/languages", false);
+                if (langNode != null && langNode.isObject()) {
+                    langNode.fields().forEachRemaining(e -> langs.put(e.getKey(), e.getValue().asLong(0)));
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
-        }
-
-        try {
-            JsonNode readmeNode = fetchJson("/repos/" + username + "/" + repoName + "/readme", false);
-            if (readmeNode != null && readmeNode.hasNonNull("content")) {
-                String encoded = readmeNode.get("content").asText("").replaceAll("\\s+", "");
-                byte[] decoded = Base64.getDecoder().decode(encoded);
-                readme = new String(decoded, StandardCharsets.UTF_8);
-            }
-        } catch (Exception ignored) {
         }
 
         try {
@@ -211,16 +208,40 @@ public class GitHubClientService {
                     if (name.startsWith("license")) {
                         hasLicenseFile = true;
                     }
+                    if (name.equals("src") && "dir".equals(item.path("type").asText(""))) {
+                        hasSrcDir = true;
+                    }
+                    if (readmeDownloadUrl.isBlank() && name.startsWith("readme")) {
+                        readmeDownloadUrl = item.path("download_url").asText("");
+                    }
                 }
             }
-            // Check standard Java/Maven/Gradle test layout if src/ exists
-            if (!hasTests) {
+            // Check standard Java/Maven/Gradle test layout if src/ exists and token is available
+            if (!hasTests && hasSrcDir && hasToken()) {
                 JsonNode srcTest = fetchJson("/repos/" + username + "/" + repoName + "/contents/src/test", false);
                 if (srcTest != null && srcTest.isArray() && !srcTest.isEmpty()) {
                     hasTests = true;
                 }
             }
         } catch (Exception ignored) {
+        }
+
+        // Fetch raw README from download_url (does not consume api.github.com rate limit)
+        if (!readmeDownloadUrl.isBlank()) {
+            try {
+                readme = plainRestClient.get().uri(readmeDownloadUrl).retrieve().body(String.class);
+            } catch (Exception ignored) {
+            }
+        } else if (hasToken()) {
+            try {
+                JsonNode readmeNode = fetchJson("/repos/" + username + "/" + repoName + "/readme", false);
+                if (readmeNode != null && readmeNode.hasNonNull("content")) {
+                    String encoded = readmeNode.get("content").asText("").replaceAll("\\s+", "");
+                    byte[] decoded = Base64.getDecoder().decode(encoded);
+                    readme = new String(decoded, StandardCharsets.UTF_8);
+                }
+            } catch (Exception ignored) {
+            }
         }
 
         return new RepoExtras(langs, readme, hasTests, hasCi, hasDocker, hasLicenseFile);
@@ -379,7 +400,7 @@ public class GitHubClientService {
                     "variables", Map.of("login", username)
             );
 
-            JsonNode res = RestClient.create()
+            JsonNode res = plainRestClient
                     .post()
                     .uri(graphqlUrl)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + githubToken)
