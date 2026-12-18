@@ -26,6 +26,22 @@ export default function AnalyzerPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [results, setResults] = useState(null);
+  const [history, setHistory] = useState([]);
+
+  const saveLocalHistory = (username, score) => {
+    try {
+      const key = `githire_history_${username.toLowerCase()}`;
+      const existing = JSON.parse(localStorage.getItem(key) || "[]");
+      const updated = [
+        ...existing,
+        { score, analyzedAt: new Date().toISOString() }
+      ].slice(-20);
+      localStorage.setItem(key, JSON.stringify(updated));
+      setHistory(updated);
+    } catch {
+      setHistory([{ score, analyzedAt: new Date().toISOString() }]);
+    }
+  };
 
   useEffect(() => {
     fetchRoles()
@@ -63,6 +79,7 @@ export default function AnalyzerPage() {
       }
       const data = await analyzeProfile(payload);
       setResults(data);
+      saveLocalHistory(data.username, data.score);
     } catch (err) {
       setError(err.message || "Failed to analyze GitHub profile.");
     } finally {
@@ -83,8 +100,7 @@ export default function AnalyzerPage() {
             GitHub Portfolio Analyzer & Enhancer
           </h1>
           <p className="text-slate-400">
-            Powered by Spring Boot + React — inspect real repository signals, match target roles,
-            and generate enhanced READMEs.
+            Inspect real repository signals, match target roles, and generate enhanced READMEs.
           </p>
         </motion.div>
 
@@ -228,7 +244,7 @@ export default function AnalyzerPage() {
 
             {results.comparison && <ComparisonPanel comparison={results.comparison} />}
 
-            <HistoryChart history={results.history} />
+            <HistoryChart history={history} />
 
             <AIFeedback feedback={results.aiFeedback} />
           </motion.div>

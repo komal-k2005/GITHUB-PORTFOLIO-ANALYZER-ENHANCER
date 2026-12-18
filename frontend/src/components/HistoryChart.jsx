@@ -27,7 +27,7 @@ export default function HistoryChart({ history = [] }) {
         <div>
           <h3 className="text-lg font-semibold text-slate-100">Score History Trend</h3>
           <p className="text-xs text-slate-400">
-            Persisted snapshots in Spring Boot JPA ({history.length} saved runs)
+            Saved locally in your browser ({history.length} saved runs)
           </p>
         </div>
       </div>
