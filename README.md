@@ -6,9 +6,9 @@ GitHire evaluates GitHub developer profiles from a technical recruiter's perspec
 
 ## Architecture
 
-- **Backend (`backend/`)**: Spring Boot 3.4 (Java 19, Spring Web, Spring Data JPA + H2, Caffeine Cache, Validation)
+- **Backend (`backend/`)**: Spring Boot 3.4 (Java 19, Spring Web, Caffeine Cache, Validation — stateless, no database required)
 - **Frontend (`frontend/`)**: React 18 + Vite + Tailwind CSS + Recharts + Framer Motion + Lucide Icons
-- **AI Integration**: **Optional** — works out-of-the-box with the built-in deterministic Rule Engine & Smart Templates; add `OPENAI_API_KEY` for LLM-generated recruiter commentary and READMEs.
+- **AI Integration**: **Optional** — works out-of-the-box with the built-in deterministic Rule Engine & Smart Templates; add `OPENAI_API_KEY` (or Groq/Gemini via `OPENAI_API_URL` + `OPENAI_MODEL`) for LLM-generated recruiter commentary and READMEs.
 
 ---
 
@@ -20,7 +20,7 @@ GitHire evaluates GitHub developer profiles from a technical recruiter's perspec
 - **Target-Role Readiness Matcher**: Match against *Java / Spring Boot Backend*, *Frontend React / TypeScript*, *Full-Stack*, *AI / ML*, *DevOps / Cloud*, or custom job keywords.
 - **1-Click README & Profile Enhancer**: Generate tailored repository `README.md` files and a custom `username/username` Profile README + bio suggestion (Copy or Download).
 - **Visual Profile Comparison**: Side-by-side Radar Chart and metric comparison table.
-- **Persisted Score History**: Tracks score snapshots over time via Spring Data JPA.
+- **Score History Trend**: Tracks past score runs locally in browser storage (no database required).
 
 ---
 
