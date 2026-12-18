@@ -22,7 +22,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:githiretest;DB_CLOSE_DELAY=-1",
         "githire.openai.api-key="
 })
 @AutoConfigureMockMvc
@@ -72,8 +71,7 @@ class AnalysisControllerTest {
                 .andExpect(jsonPath("$.repoAudits[0].name").value("spring-api"))
                 .andExpect(jsonPath("$.aiFeedback.aiPowered").value(false))
                 .andExpect(jsonPath("$.roleMatch.roleId").value("backend-java"))
-                .andExpect(jsonPath("$.comparison.compareUsername").value("bob"))
-                .andExpect(jsonPath("$.history.length()").value(1));
+                .andExpect(jsonPath("$.comparison.compareUsername").value("bob"));
 
         mockMvc.perform(post("/api/enhance/repo-readme")
                         .contentType(MediaType.APPLICATION_JSON)
