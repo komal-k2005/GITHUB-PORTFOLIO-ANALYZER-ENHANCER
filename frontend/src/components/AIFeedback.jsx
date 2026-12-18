@@ -32,7 +32,7 @@ export default function AIFeedback({ feedback }) {
               : "bg-slate-800 border-slate-700 text-slate-300"
           }`}
         >
-          {aiPowered ? "AI-Powered (OpenAI)" : "Rule Engine (No AI Key Required)"}
+          {aiPowered ? "AI-Powered" : "Smart Analysis"}
         </span>
       </div>
 

@@ -12,7 +12,7 @@ export default function Layout({ children }) {
           </div>
           <div className="flex flex-col leading-tight">
             <span className="font-semibold tracking-tight text-slate-100">GitHire</span>
-            <span className="text-xs text-slate-400">Spring Boot · React Portfolio Analyzer</span>
+            <span className="text-xs text-slate-400">GitHub Portfolio Analyzer & Enhancer</span>
           </div>
         </Link>
 
@@ -41,7 +41,7 @@ export default function Layout({ children }) {
       </main>
 
       <footer className="px-8 py-4 text-xs text-slate-500 border-t border-slate-800/60 bg-black/40 backdrop-blur-xl text-center">
-        GitHire · Spring Boot + React GitHub Portfolio Analyzer & Enhancer (AI optional).
+        GitHire · GitHub Portfolio Analyzer & Enhancer for developers & students.
       </footer>
     </div>
   );

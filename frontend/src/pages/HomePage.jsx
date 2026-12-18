@@ -12,11 +12,6 @@ export default function HomePage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16 md:mb-20"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/80 border border-slate-800/60 text-xs text-slate-300 mb-6">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            Spring Boot + React · Real GitHub Signals (AI Optional)
-          </div>
-
           <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
             GitHire
           </h1>
@@ -74,7 +69,7 @@ export default function HomePage() {
             <h3 className="text-lg font-semibold mb-2">1-Click README Enhancer</h3>
             <p className="text-sm text-slate-400">
               Generate tailored repository README.md files, profile READMEs, bio suggestions, and a
-              30-day action plan — with or without OpenAI.
+              30-day action plan.
             </p>
           </div>
         </div>
