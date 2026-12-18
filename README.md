@@ -1,102 +1,58 @@
-# 🚀 GitHire – AI GitHub Portfolio Analyzer & Enhancer  
+# GitHire – GitHub Portfolio Analyzer & Enhancer (Spring Boot + React)
 
-## 🧠 Analyze Your GitHub Like a Real Tech Recruiter  
-
-GitHire is an AI-powered web application that evaluates GitHub profiles from a recruiter’s perspective and generates an objective portfolio score with actionable insights to improve hiring readiness.  
-This tool helps students and developers understand how recruiters evaluate GitHub and what improvements can make their profiles stand out.
+GitHire evaluates GitHub developer profiles from a technical recruiter's perspective and helps developers actively **enhance** their repositories and profile readiness.
 
 ---
 
-## 📌 Problem Statement
-Many students struggle to understand how recruiters evaluate GitHub profiles.
+## Architecture
 
-### Key Challenges:
-- Lack of proper README & documentation  
-- Poor project presentation  
-- Inconsistent commit activity  
-- No objective portfolio scoring  
-- No feedback on profile quality  
-- Low discoverability for recruiters  
-
-There is no standardized tool to assess GitHub portfolio quality for hiring readiness.
+- **Backend (`backend/`)**: Spring Boot 3.4 (Java 19, Spring Web, Spring Data JPA + H2, Caffeine Cache, Validation)
+- **Frontend (`frontend/`)**: React 18 + Vite + Tailwind CSS + Recharts + Framer Motion + Lucide Icons
+- **AI Integration**: **Optional** — works out-of-the-box with the built-in deterministic Rule Engine & Smart Templates; add `OPENAI_API_KEY` for LLM-generated recruiter commentary and READMEs.
 
 ---
 
-## 💡 Our Solution
-GitHire analyzes public GitHub profiles and generates:
+## Key Features
 
-- 📊 GitHub Portfolio Score (0–100)  
-- 🤖 AI Recruiter-style feedback  
-- 🚩 Red flags & weaknesses  
-- 💡 Actionable improvement suggestions  
-- 📈 Technical analytics dashboard  
-
-Helping developers make their GitHub **interview-ready and recruiter-ready**.
-
----
-
-## ✨ Features
-
-### 📊 Portfolio Score
-- Overall GitHub Score (0–100)  
-- Recruiter verdict system  
-- Category-wise scoring  
-
-### 🤖 AI Feedback
-- Strength detection  
-- Weakness analysis  
-- Red flag alerts  
-- Improvement suggestions  
-- Profile enhancement roadmap  
-
-### 📈 Analytics Dashboard
-- Repository statistics  
-- Stars & forks analysis  
-- Language usage chart  
-- Commit activity insights  
-- Tech stack breakdown  
-
-### 🔍 Advanced Features
-- Compare two GitHub profiles  
-- Real-time analysis  
-- Modern UI/UX  
-- Fully responsive design  
+- **0–100 Portfolio Score & 6-Dimension Breakdown**: Documentation, Code Quality, Activity, Impact, Technical Depth, and Organization (rendered with a Radar Chart & progress bars).
+- **Real Engineering Signal Checks**: Filters out forks before sampling and inspects repository file trees for `README.md`, automated tests (`test/`, `tests/`, `__tests__/`, `src/test/`), CI/CD (`.github/`, `.gitlab-ci.yml`, `Jenkinsfile`), `Dockerfile`, and `LICENSE`.
+- **GraphQL + Caching**: Uses Caffeine caching (15 min TTL) and, when `GITHUB_TOKEN` is provided, fetches exact pinned repositories and 12-month contribution calendars via GitHub GraphQL.
+- **Target-Role Readiness Matcher**: Match against *Java / Spring Boot Backend*, *Frontend React / TypeScript*, *Full-Stack*, *AI / ML*, *DevOps / Cloud*, or custom job keywords.
+- **1-Click README & Profile Enhancer**: Generate tailored repository `README.md` files and a custom `username/username` Profile README + bio suggestion (Copy or Download).
+- **Visual Profile Comparison**: Side-by-side Radar Chart and metric comparison table.
+- **Persisted Score History**: Tracks score snapshots over time via Spring Data JPA.
 
 ---
 
-## 🧮 Scoring Dimensions
+## Running Locally
 
-| Dimension | Description |
-|----------|-------------|
-| Documentation Quality | README, descriptions, setup guide |
-| Code Quality | Structure & best practices |
-| Activity Consistency | Commit frequency |
-| Repository Organization | Pinned repos & structure |
-| Project Impact | Stars, forks, usefulness |
-| Technical Depth | Languages & tech stack |
+### 1. Start the Spring Boot Backend (`http://localhost:8080`)
 
-### 🏆 Score Verdict
-| Score | Verdict |
-|------|--------|
-| 90–100 | 🏆 Top 1% Developer |
-| 75–89 | 🟢 Interview Ready |
-| 55–74 | 🟡 Needs Improvement |
-| 0–54 | 🔴 Beginner Level |
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
 
----
+### 2. Start the React Frontend (`http://localhost:5173`)
 
-## 🛠 Tech Stack
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-**Frontend:** Next.js, React, Tailwind CSS  
-**Backend:** GitHub API, Node.js  
-**AI Integration:** Portfolio analysis engine  
-**Deployment:** Vercel  
+Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests directly to `http://localhost:8080`.
 
 ---
 
-## 🚀 Live Demo 
-https://github-portfolio-analyzer-enhancer.vercel.app
+## Running Tests & Production Builds
 
-## 🎥 Demo Video :
-https://drive.google.com/file/d/1bLfTUMmbr_PL2uxx_pF3cF0NjxO8riDQ/view
+```powershell
+# Backend unit + MockMvc tests
+cd backend
+.\mvnw.cmd test
 
+# Frontend production build
+cd frontend
+npm run build
+```
